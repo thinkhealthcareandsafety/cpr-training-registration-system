@@ -40,7 +40,7 @@ function render(d) {
   $('#jpg').href = `/file/${token}/photo.jpg`;
   $('#jpg').hidden = !d.hasPhoto;
   // A teammate who registered someone on this phone goes straight to their photo.
-  $('#orgFoot').hidden = false;
+  $('#orgLogin').hidden = false;
   $('#orgLogin').href = '/admin#photo=' + token;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });

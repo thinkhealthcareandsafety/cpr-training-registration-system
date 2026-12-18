@@ -59,6 +59,8 @@ input[type=color] { padding: 4px; }
 .hero { background: linear-gradient(115deg, #003A5C, #00609A 55%, #0A86CF); color: #fff; border-bottom: 5px solid var(--gold); }
 .wrap { width: min(1120px, 100%); margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
 .hero .wrap { padding-block: 26px 30px; display: grid; gap: 6px; }
+.herobtn { justify-self: end; margin: -12px 0 2px; display: inline-flex; align-items: center; min-height: 40px; padding: 6px 16px; border: 1.5px solid rgba(255,255,255,.75); border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; font: 600 15px var(--body); text-decoration: none; cursor: pointer; }
+.herobtn:hover { background: rgba(255,255,255,.25); }
 .org { font-weight: 600; color: var(--pale); }
 .hero h1 { font-size: clamp(30px, 6vw, 46px); }
 .hero .meta { color: var(--pale); }

@@ -3,7 +3,7 @@
 <title>CPR Training Registration System</title><meta property="og:title" content="CPR Training Registration System"><meta property="og:site_name" content="Think Health Care and Safety"><meta property="og:type" content="website"><meta property="og:description" content="Register for Hands-Only CPR training. Your certificate is emailed to you."><meta name="description" content="Register for Hands-Only CPR training. Your certificate is emailed to you."><link rel="stylesheet" href="/static/styles.css"><link rel="icon" href="/static/icon.svg"></head>
 <body>
 <div class="logos" id="logoBar" hidden><div class="wrap" id="logos"></div></div>
-<header class="hero"><div class="wrap"><div class="org" id="org"></div><h1 id="title">Training registration</h1><p class="meta" id="meta"></p><p class="tag" id="tag"></p></div></header>
+<header class="hero"><div class="wrap"><button type="button" class="herobtn" id="orgLogin">Organiser login</button><div class="org" id="org"></div><h1 id="title">Training registration</h1><p class="meta" id="meta"></p><p class="tag" id="tag"></p></div></header>
 <main class="wrap cols">
   <section class="sheet">
     <div id="closed" class="stack" hidden><h2 id="closedTitle">Registration closed</h2><p id="closedMsg"></p></div>
@@ -22,7 +22,6 @@
   </section>
   <div class="side sticky"><div id="cert" class="cert"></div></div>
 </main>
-<footer class="wrap foot"><button type="button" class="linkbtn" id="orgLogin">Organiser login</button></footer>
 <dialog id="loginDlg"><form class="stack" id="loginForm"><h2>Organiser login</h2><div class="field"><label for="opw">Password</label><input id="opw" type="password" autocomplete="current-password" required></div><p class="formerr" id="loginErr" role="alert"></p><div class="row"><button class="btn primary">Sign in</button><button type="button" class="btn" id="loginCancel">Cancel</button></div></form></dialog>
 <script type="module" src="/static/register.js"></script>
 </body></html>
