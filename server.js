@@ -342,6 +342,8 @@ admin.put('/trainings/:id', (req, res) => {
   q('UPDATE trainings SET title=?,date=?,venue=?,open=? WHERE id=?').run(t.title, t.date, t.venue, t.open, req.params.id);
   res.json({ ok: true });
 });
+// The participant page's Organiser login opens the admin on that participant.
+admin.get('/by-token/:token', (req, res) => { const p = byToken(req); res.json({ id: p.id, trainingId: p.training_id }); });
 admin.get('/trainings/:id/participants', (req, res) => {
   const base = baseUrl(req), t = getT(req.params.id);
   res.json(q('SELECT * FROM participants WHERE training_id=? ORDER BY created DESC, id DESC').all(t.id).map((p) => ({ ...p, link: `${base}/p/${p.token}` })));

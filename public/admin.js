@@ -23,6 +23,20 @@ async function boot() {
   fillForms();
   show(tab);
   loop();
+  await openFromLink();
+}
+// /admin#photo=<token>, from the participant page: open that person's photo capture.
+async function openFromLink() {
+  const token = /^#photo=([\w-]+)$/.exec(location.hash)?.[1];
+  if (!token) return;
+  history.replaceState(null, '', location.pathname);
+  try {
+    const { id, trainingId } = await api(`${A}/by-token/${token}`);
+    if (trainingId !== tid) { tid = trainingId; people = []; $('#pick').value = tid; await loadPeople(); fillForms(); }
+    show('people');
+    const p = people.find((x) => x.id === id);
+    if (p) takePhoto(p);
+  } catch (e) { fail(e); }
 }
 async function refresh() {
   S = await api(A + '/state');
