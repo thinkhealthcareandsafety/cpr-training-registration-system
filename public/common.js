@@ -25,7 +25,7 @@ export async function api(url, opts = {}) {
 export function header(brand, training) {
   if (!$('#logos').children.length) {
     $('#logos').replaceChildren(...brand.logos.map((k) => el('img', {
-      src: `/api/brand/${k}?v=3`, alt: '',
+      src: `/api/brand/${k}?v=4`, alt: '',
       // Each logo gets a share of the row by its shape, so all look the same height. Compact logos get a little more.
       onload: (e) => e.target.style.setProperty('--a', Math.max(2.15, e.target.naturalWidth / e.target.naturalHeight)),
     })));
@@ -53,7 +53,7 @@ export function drawCert(box, d) {
     const items = layout({ name: d.name, photo: Boolean(d.photo), watermark: d.brand.watermark, date: d.training?.day, venue: d.training?.venue }, measure);
     const src = (k) => (k === 'photo' ? d.photo : `/static/art/${k}.png?v=6`);
     box.replaceChildren(svgEl('svg', { viewBox: `0 0 ${SHEET.w} ${SHEET.h}`, role: 'img', 'aria-label': 'Certificate preview' },
-      svgEl('image', { href: '/static/art/cert.jpg?v=12', width: SHEET.w, height: SHEET.h }),
+      svgEl('image', { href: '/static/art/cert.jpg?v=13', width: SHEET.w, height: SHEET.h }),
       ...items.map((i) => {
         const transform = i.rot ? `rotate(${i.rot} ${i.cx} ${i.cy})` : null;
         if (i.type === 'rect') return svgEl('rect', { x: i.x, y: i.y, width: i.w, height: i.h, rx: i.r, fill: i.color, transform });

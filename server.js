@@ -31,6 +31,20 @@ if (!fs.existsSync(path.join(BRAND, 'seeded-2'))) {
   if (isFile('logo3', '1c7110d898ee9d4371b32381c57d42817a8cba5f98c72bacaa3d46177a6300df')) fs.copyFileSync(path.join(ROOT, 'assets', 'logo3.png'), path.join(BRAND, 'logo3.png'));
   fs.writeFileSync(path.join(BRAND, 'seeded-2'), '');
 }
+// The Saviour Hands logo was redrawn (pushing hands). Swap it wherever the first version is still in use.
+if (!fs.existsSync(path.join(BRAND, 'seeded-3'))) {
+  for (const k of LOGOS) {
+    const f = path.join(BRAND, `${k}.png`);
+    if (fs.existsSync(f) && crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') === '5f41363c71dd1d80b5fdf632d2c1e534225b32516bb24709e1c878a897169097') fs.copyFileSync(path.join(ROOT, 'assets', 'logo3.png'), f);
+  }
+  fs.writeFileSync(path.join(BRAND, 'seeded-3'), '');
+}
+// Saved certificate PDFs are rebuilt when the certificate artwork changes (they are made again when next opened or emailed).
+const ART_VERSION = '3';
+if (!fs.existsSync(path.join(CERTS, `.art-${ART_VERSION}`))) {
+  for (const f of fs.readdirSync(CERTS)) if (f.endsWith('.pdf')) fs.rmSync(path.join(CERTS, f), { force: true });
+  fs.writeFileSync(path.join(CERTS, `.art-${ART_VERSION}`), '');
+}
 
 // ---------- storage ----------
 const db = new DatabaseSync(path.join(DATA, 'registration.db'));
@@ -329,7 +343,7 @@ admin.get('/state', (req, res) => {
       LEFT JOIN participants p ON p.training_id=t.id GROUP BY t.id ORDER BY t.created DESC, t.id DESC`).all(),
     settings: { ...s, mailPassSet: Boolean(mailPass) }, mailReady: mail.configured(full),
     images: Object.fromEntries(IMAGES.map((k) => [k, Boolean(brandFile(k))])),
-    base: baseUrl(req), permanent: PERMANENT,
+    base: baseUrl(req),
   });
 });
 function cleanTraining(b) {
@@ -462,11 +476,11 @@ admin.get('/trainings/:id/export.csv', (req, res) => {
   res.send('﻿' + ['Name,Email,Phone,Photo,Registered,Completed,Certificate no.,Delivery,Checked in', ...rows].join('\r\n'));
 });
 // The printed QR code must survive restarts, so it uses the permanent GitHub Pages link.
-const PERMANENT = process.env.PERMANENT_URL || 'https://thinkhealthcareandsafety.github.io/cpr-training-registration-system/';
+// Each training has its own link and QR code, which open that training's registration form.
 admin.get('/trainings/:id/qr.png', async (req, res) => {
   const t = getT(req.params.id);
-  if ('download' in req.query) res.set('Content-Disposition', 'attachment; filename="registration-qr.png"');
-  res.type('png').send(await QRCode.toBuffer(PERMANENT, { width: 1000, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#003A5C', light: '#FFFFFF' } }));
+  if ('download' in req.query) res.set('Content-Disposition', `attachment; filename="QR-${t.title.replace(/[^\w-]+/g, '-').replace(/^-|-$/g, '') || 'training'}-${t.date}.png"`);
+  res.type('png').send(await QRCode.toBuffer(`${baseUrl(req)}/r/${t.slug}`, { width: 1000, margin: 2, errorCorrectionLevel: 'M', color: { dark: '#003A5C', light: '#FFFFFF' } }));
 });
 admin.put('/settings', (req, res) => {
   const b = req.body || {}, next = [];
