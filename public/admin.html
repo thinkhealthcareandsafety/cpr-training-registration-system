@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CPR Training Registration System admin</title><link rel="stylesheet" href="/static/styles.css"><link rel="icon" href="/static/icon.svg"></head>
+<title>Saviour Hands admin</title><link rel="stylesheet" href="/static/styles.css"><link rel="icon" href="/static/icon.svg"></head>
 <body>
-<form id="login" class="login stack" hidden><h1>Training admin</h1><div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div><p class="formerr" id="loginErr" role="alert"></p><button class="btn primary">Sign in</button></form>
+<form id="login" class="login stack" hidden><h1>Saviour Hands admin</h1><div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" required></div><p class="formerr" id="loginErr" role="alert"></p><button class="btn primary">Sign in</button></form>
 <div id="app" hidden>
-  <header class="top"><div class="wrap"><h1>Training admin</h1><div class="row"><select id="pick" aria-label="Training"></select><button class="btn small" id="newT">New training</button><a class="btn small" href="/">Registration page</a><button class="btn small" id="out">Sign out</button></div></div></header>
+  <header class="top"><div class="wrap"><h1>Saviour Hands admin</h1><div class="row"><select id="pick" aria-label="Training"></select><button class="btn small" id="newT">New training</button><a class="btn small" href="/">Registration page</a><button class="btn small" id="out">Sign out</button></div></div></header>
   <main class="awrap">
     <div class="tabs" role="tablist" id="tabs"></div>
     <section id="t-people">
@@ -17,19 +17,21 @@
       <div class="sheet stack"><h2>Registration link</h2><p class="link" id="link"></p><div class="row"><button class="btn" id="copy">Copy link</button><a class="btn" id="open" target="_blank" rel="noopener">Open</a></div><img class="qr" id="qr" alt="QR code for the registration link"><div><a class="btn primary" id="qrdl">Download QR code</a></div></div>
       <form class="sheet stack" id="tform"><h2>Training details</h2>
         <div class="field"><label for="ttitle">Training name</label><input id="ttitle" maxlength="140" required></div>
-        <div class="two"><div class="field"><label for="tdate">Date</label><input id="tdate" type="date" required></div><div class="field"><label for="tvenue">Event name</label><input id="tvenue" maxlength="140"></div></div>
+        <div class="two"><div class="field"><label for="tdate">Date</label><input id="tdate" type="date" required></div><div class="field"><label for="tvenue">Venue</label><input id="tvenue" maxlength="140"></div></div>
         <label class="check"><input type="checkbox" id="topen"><span>Registration is open</span></label>
         <p class="formerr"></p><button class="btn primary">Save training</button></form>
     </section>
     <section id="t-cert" class="split" hidden>
       <form class="sheet stack" id="cform"><h2>Certificate</h2>
+        <div class="two"><div class="field"><label for="cdate">Date on the certificate</label><input id="cdate" type="date" required></div><div class="field"><label for="cvenue">Venue on the certificate</label><input id="cvenue" maxlength="140" placeholder="Hyatt, Pune"></div></div>
+        <p class="hint">For the training chosen at the top. Keep the venue short, about 20 letters like Hyatt, Pune, so it fits on the certificate. The date and venue also show on the registration page and in the email.</p>
         <div class="two"><div class="field"><label for="pledge">Tagline</label><input id="pledge" data-s maxlength="160"></div><div class="field"><label for="pledgeBig">Tagline, large words</label><input id="pledgeBig" data-s maxlength="160"></div></div>
         <div class="field"><label for="orgName">Organisation name</label><input id="orgName" data-s maxlength="160"></div>
-        <p class="hint">The tagline, organisation name and logos here are used on the website and in emails. The certificate uses your supplied design, so its wording, date and logos are fixed. Only the photo and name are added to it.</p>
+        <p class="hint">The tagline, organisation name and logos here are used on the website and in emails. The certificate uses your supplied design, so its wording and logos are fixed. The photo, name, date and venue are added to it.</p>
         <div class="field"><label for="watermark">CPR heart on the photo</label><select id="watermark" data-s><option value="white">Light white</option><option value="red">Light red</option><option value="none">None</option></select></div>
         <div id="imgs" class="stack"></div>
         <p class="formerr"></p><button class="btn primary">Save certificate</button></form>
-      <div class="stack"><h2>Preview</h2><iframe class="pdf" id="pdf" title="Certificate preview"></iframe><p class="hint"><a id="pdfOpen" target="_blank" rel="noopener">Open the preview in a new tab</a>. The PDF of a certificate already issued keeps its design unless you edit that participant.</p></div>
+      <div class="stack"><h2>Preview</h2><iframe class="pdf" id="pdf" title="Certificate preview"></iframe><p class="hint"><a id="pdfOpen" target="_blank" rel="noopener">Open the preview in a new tab</a>. Certificates already issued are updated when you change the date or venue. Ones already emailed are not sent again.</p></div>
     </section>
     <section id="t-mail" class="split" hidden>
       <div class="stack">

@@ -23,6 +23,14 @@ if (!fs.existsSync(path.join(BRAND, 'seeded'))) {
   }
   fs.writeFileSync(path.join(BRAND, 'seeded'), '');
 }
+// Saviour Hands: the website shows only the Think Health and Saviour Hands logos. Done once, and only where the
+// earlier bundled logos are still in place, so logos the admin uploaded are kept.
+if (!fs.existsSync(path.join(BRAND, 'seeded-2'))) {
+  const isFile = (k, hash) => { const f = path.join(BRAND, `${k}.png`); return fs.existsSync(f) && crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex') === hash; };
+  if (isFile('logo2', '6f13d645b880b11e19cc724f0940ec875045400f2c9d79efe5dbdf270ab03f64')) fs.rmSync(path.join(BRAND, 'logo2.png'));
+  if (isFile('logo3', '1c7110d898ee9d4371b32381c57d42817a8cba5f98c72bacaa3d46177a6300df')) fs.copyFileSync(path.join(ROOT, 'assets', 'logo3.png'), path.join(BRAND, 'logo3.png'));
+  fs.writeFileSync(path.join(BRAND, 'seeded-2'), '');
+}
 
 // ---------- storage ----------
 const db = new DatabaseSync(path.join(DATA, 'registration.db'));
@@ -150,7 +158,7 @@ function decodeJpeg(dataUrl) {
 const trainingOf = (p) => q('SELECT * FROM trainings WHERE id=?').get(p.training_id);
 const brandBuf = (k) => { const f = brandFile(k); return f ? fs.readFileSync(f) : null; };
 const images = (photo) => ({ photo, ...Object.fromEntries(IMAGES.map((k) => [k, brandBuf(k)])) });
-const certTraining = (t) => ({ title: t.title, date: longDate(t.date), venue: t.venue });
+const certTraining = (t) => ({ title: t.title, date: longDate(t.date), day: t.date, venue: t.venue });
 async function buildCert(p) {
   const t = trainingOf(p);
   const pdf = await renderCertificate(getSettings(), certTraining(t), { name: p.name, certNo: p.cert_no },
@@ -220,7 +228,7 @@ const brandInfo = () => {
   const s = getSettings();
   return { ...Object.fromEntries(PUBLIC.map((k) => [k, s[k]])), logos: LOGOS.filter((k) => brandFile(k)) };
 };
-const trainingInfo = (t) => ({ title: t.title, date: longDate(t.date), venue: t.venue, open: Boolean(t.open) });
+const trainingInfo = (t) => ({ title: t.title, date: longDate(t.date), day: t.date, venue: t.venue, open: Boolean(t.open) });
 const sendFile = (res, dir, file, name, inline) => {
   if (!fs.existsSync(path.join(dir, file))) return res.sendStatus(404);
   if (name) res.set('Content-Disposition', `${inline ? 'inline' : 'attachment'}; filename="${name}"`);
@@ -338,8 +346,12 @@ admin.post('/trainings', (req, res) => {
   res.status(201).json({ id: Number(r.lastInsertRowid) });
 });
 admin.put('/trainings/:id', (req, res) => {
-  const t = cleanTraining(req.body);
-  q('UPDATE trainings SET title=?,date=?,venue=?,open=? WHERE id=?').run(t.title, t.date, t.venue, t.open, req.params.id);
+  const t = cleanTraining(req.body), old = getT(req.params.id);
+  q('UPDATE trainings SET title=?,date=?,venue=?,open=? WHERE id=?').run(t.title, t.date, t.venue, t.open, old.id);
+  // The date and venue are printed on the certificate: issued ones are rebuilt with the new details when next opened or emailed.
+  if (t.date !== old.date || t.venue !== old.venue) {
+    for (const p of q('SELECT id FROM participants WHERE training_id=? AND completed IS NOT NULL').all(old.id)) fs.rmSync(certFile(p), { force: true });
+  }
   res.json({ ok: true });
 });
 // The participant page's Organiser login opens the admin on that participant.
@@ -431,7 +443,7 @@ admin.get('/trainings/:id/certificates.pdf', (req, res) => {
     .map((p) => ({ name: p.name, photo: p.has_photo && fs.existsSync(photoFile(p)) ? photoFile(p) : null }));
   if (!people.length) return res.status(404).type('txt').send('No certificates have been issued for this training yet.');
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `attachment; filename="${fileSafe(t.title)}-all-certificates.pdf"` });
-  streamCertificates(res, getSettings(), t.title, people);
+  streamCertificates(res, getSettings(), certTraining(t), people);
 });
 admin.get('/trainings/:id/photos.pdf', (req, res) => {
   const t = getT(req.params.id);
@@ -484,7 +496,7 @@ admin.put('/mail', async (req, res) => {
   const trial = { ...s, mailUser: user, mailPass: pass, mailHost: host };
   try {
     await mail.verify(trial);
-    const pdf = await renderCertificate(s, { title: 'Test', date: longDate(today()), venue: 'Test event' }, { name: 'Test Participant', certNo: 'TC-SAMPLE' }, images(null));
+    const pdf = await renderCertificate(s, { title: 'Test', date: longDate(today()), day: today(), venue: 'Test event' }, { name: 'Test Participant', certNo: 'TC-SAMPLE' }, images(null));
     await mail.sendCertificate(trial, { to: user, name: 'Test Participant', training: 'test', date: longDate(today()), venue: 'Test event', pdf, pdfName: 'Certificate-sample.pdf', photo: null });
   } catch (e) { throw new Bad(mail.explain(e)); }
   putSetting('mailUser', user); putSetting('mailPass', pass); putSetting('mailHost', host);

@@ -1,4 +1,6 @@
-# CPR Training Registration System
+# Saviour Hands
+
+CPR training registration system
 
 Registration, photo and certificate system for Hands-Only CPR training, by Think Health Care and Safety.
 

@@ -25,7 +25,7 @@ export async function api(url, opts = {}) {
 export function header(brand, training) {
   if (!$('#logos').children.length) {
     $('#logos').replaceChildren(...brand.logos.map((k) => el('img', {
-      src: `/api/brand/${k}?v=2`, alt: '',
+      src: `/api/brand/${k}?v=3`, alt: '',
       // Each logo gets a share of the row by its shape, so all look the same height. Compact logos get a little more.
       onload: (e) => e.target.style.setProperty('--a', Math.max(2.15, e.target.naturalWidth / e.target.naturalHeight)),
     })));
@@ -37,7 +37,7 @@ export function header(brand, training) {
   $('#meta').textContent = [training.date, training.venue].filter(Boolean).join(', ');
 }
 
-const FACE = { script: "400 1px 'Great Vibes'", hand: "700 1px Kalam" };
+const FACE = { script: "400 1px 'Great Vibes'", hand: "700 1px Kalam", pill: '700 1px Figtree', pillHi: '600 1px Mukta' };
 const ctx = document.createElement('canvas').getContext('2d');
 const measure = (t, f, size) => { ctx.font = FACE[f].replace('1px', '100px'); return (ctx.measureText(t).width * size) / 100; };
 const fonts = (t) => Promise.all(Object.values(FACE).map((f) => document.fonts.load(f.replace('1px', '20px'), 'Aa' + t)));
@@ -50,20 +50,22 @@ const svgEl = (tag, attrs, ...kids) => {
 /** Draws the on-screen certificate. */
 export function drawCert(box, d) {
   const paint = () => {
-    const items = layout({ name: d.name, photo: Boolean(d.photo), watermark: d.brand.watermark }, measure);
+    const items = layout({ name: d.name, photo: Boolean(d.photo), watermark: d.brand.watermark, date: d.training?.day, venue: d.training?.venue }, measure);
     const src = (k) => (k === 'photo' ? d.photo : `/static/art/${k}.png?v=6`);
     box.replaceChildren(svgEl('svg', { viewBox: `0 0 ${SHEET.w} ${SHEET.h}`, role: 'img', 'aria-label': 'Certificate preview' },
-      svgEl('image', { href: '/static/art/cert.jpg?v=11', width: SHEET.w, height: SHEET.h }),
+      svgEl('image', { href: '/static/art/cert.jpg?v=12', width: SHEET.w, height: SHEET.h }),
       ...items.map((i) => {
         const transform = i.rot ? `rotate(${i.rot} ${i.cx} ${i.cy})` : null;
+        if (i.type === 'rect') return svgEl('rect', { x: i.x, y: i.y, width: i.w, height: i.h, rx: i.r, fill: i.color, transform });
+        if (i.type === 'icon') return svgEl('g', { transform: `${transform || ''} translate(${i.x} ${i.y}) scale(${i.scale})`, fill: 'none', stroke: i.color, 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, ...i.paths.map((p) => svgEl('path', { d: p })));
         if (i.type === 'image') return svgEl('image', { href: src(i.key), x: i.x, y: i.y, width: i.w, height: i.h, preserveAspectRatio: i.cover ? 'xMidYMin slice' : 'xMidYMid meet', transform });
         const [, slant, w, fam] = /^(italic )?(\d+) 1px (.+)$/.exec(FACE[i.font]);
-        return svgEl('text', { x: i.x, y: i.y, 'font-family': fam, 'font-weight': w, 'font-style': slant ? 'italic' : null, 'font-size': i.size, fill: i.color, 'fill-opacity': i.opacity, transform, 'xml:space': 'preserve' }, i.text);
+        return svgEl('text', { x: i.x, y: i.y, 'font-family': fam, 'font-weight': w, 'font-style': slant ? 'italic' : null, 'font-size': i.size, fill: i.color, 'fill-opacity': i.opacity, 'letter-spacing': i.ls, transform, 'xml:space': 'preserve' }, i.text);
       })));
   };
   paint();
   const stamp = (box._stamp = {});
-  fonts(d.name || 'Your name').then(() => { if (box._stamp === stamp) paint(); }).catch(() => {});
+  fonts((d.name || 'Your name') + (d.training?.venue || '')).then(() => { if (box._stamp === stamp) paint(); }).catch(() => {});
 }
 
 // Crops to the photo window of the certificate, so what the camera frame shows is what is printed.

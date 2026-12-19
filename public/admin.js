@@ -264,7 +264,7 @@ const del = (p) => ask(`Delete ${p.name}?`, 'Their details, photo and certificat
   toast('Deleted');
   await loadPeople();
 }, true);
-$('#newT').onclick = () => formDialog('New training', [['title', 'Training name', ''], ['date', 'Date', new Date().toLocaleDateString('en-CA'), 'date'], ['venue', 'Event name', '']], 'Create training', async (v) => {
+$('#newT').onclick = () => formDialog('New training', [['title', 'Training name', ''], ['date', 'Date', new Date().toLocaleDateString('en-CA'), 'date'], ['venue', 'Venue', '']], 'Create training', async (v) => {
   const r = await api(A + '/trainings', { method: 'POST', body: v });
   tid = r.id;
   people = [];
@@ -289,6 +289,8 @@ function fillForms() {
   $('#ttitle').value = t.title;
   $('#tdate').value = t.date;
   $('#tvenue').value = t.venue;
+  $('#cdate').value = t.date;
+  $('#cvenue').value = t.venue;
   $('#topen').checked = Boolean(t.open);
   for (const i of document.querySelectorAll('[data-s]')) { if (i.type === 'checkbox') i.checked = s[i.id]; else i.value = s[i.id]; }
   for (const k of ['mailUser', 'mailHost', 'mailSubject', 'mailBody']) $('#' + k).value = s[k];
@@ -341,6 +343,8 @@ onSubmit('#tform', async () => {
   toast('Training saved');
 });
 onSubmit('#cform', async () => {
+  const t = T();
+  await api(`${A}/trainings/${tid}`, { method: 'PUT', body: { title: t.title, date: $('#cdate').value, venue: $('#cvenue').value, open: Boolean(t.open) } });
   await api(A + '/settings', { method: 'PUT', body: Object.fromEntries([...document.querySelectorAll('[data-s]')].map((i) => [i.id, i.type === 'checkbox' ? i.checked : i.value])) });
   await refresh();
   fillForms();
